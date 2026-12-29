@@ -1,0 +1,145 @@
+<section class="lesson lesson-one section-wrap" id="lesson-1">
+ <div class="lesson-head"><div class="lesson-kicker"><span>LESSON 01</span><span class="kicker-line"></span><span>THE WHY</span></div><div class="lesson-title-row"><div><h2>Think in <em>desired states.</em></h2><p>Infrastructure as Code (IaC) means describing servers, networks, storage, and configuration in versioned files, then letting tools create and maintain them.</p></div><div class="duration">◷ &nbsp;8 MIN</div></div></div>
+ <div class="lesson-layout"><div class="lesson-main">
+  <div class="compare-panel"><div class="compare-side manual"><div class="panel-label">THE OLD WAY <span>✕</span></div><div class="manual-flow"><div>Ticket arrives</div><b>→</b><div>SSH + click</div><b>→</b><div>Hope it matches</div></div><p>Slow to repeat. Hard to review. Every server becomes a snowflake.</p></div><div class="compare-divider">VS</div><div class="compare-side code-way"><div class="panel-label">THE IaC WAY <span>✓</span></div><pre><code>server {
+  size   = "small"
+  image  = "ubuntu-lts"
+  region = "eu-west"
+}</code></pre><p>Describe the target once. Review it, apply it, reproduce it.</p></div></div>
+  <div class="concept-grid"><article class="concept"><span class="concept-index">A</span><h3>Declarative vs imperative</h3><p><b>Imperative</b> says how: run these steps in order. <b>Declarative</b> says what should exist; the tool calculates the actions.</p><div class="mini-example"><span>IMPERATIVE · BASH</span><code>apt install nginx; systemctl start nginx</code><span>DECLARATIVE · ANSIBLE</span><code>nginx installed + service started</code></div></article><article class="concept"><span class="concept-index">B</span><h3>Idempotence</h3><p>Run the same configuration again and it safely converges to the same result. No duplicate users or repeated side effects.</p><div class="mini-example"><span>RUN 1</span><code>changed: package installed</code><span>RUN 2</span><code>ok: already in desired state</code></div></article><article class="concept"><span class="concept-index">C</span><h3>Drift &amp; convergence</h3><p><b>Drift</b> is the gap between declared and real infrastructure. Detect it, review the difference, then converge back to the intended state.</p><div class="mini-example"><span>CODE SAYS</span><code>2 web servers</code><span>REALITY SAYS</span><code>1 server → drift</code></div></article><article class="concept"><span class="concept-index">D</span><h3>Versioned changes</h3><p>Keep infrastructure in Git: diffs show what changed, reviews catch mistakes, and history explains why. Edit → review → apply.</p><div class="mini-example"><span>PAYOFF</span><code>audit · rollback · reproduce</code></div></article></div>
+  <div class="callout callout-warning"><span>!</span><div><b>IaC amplifies mistakes, too.</b><p>One bad change can reach every server. Use small changes, plan previews, code review, and secret stores.</p></div></div>
+  <div class="tool-strip"><span class="strip-label">TWO JOBS · TWO TOOLS</span><div><b>Terraform</b><span>provisions infrastructure</span></div><span class="strip-arrow">→</span><div><b>Ansible</b><span>configures what runs on it</span></div></div>
+  <div class="fact-row"><div><b>Push · Ansible</b><p>Control node connects and pushes config over SSH. No agent on managed nodes.</p></div><div><b>Pull · Puppet / Chef</b><p>Agents periodically fetch the desired config from a central service.</p></div><div><b>Choose tools by fit</b><p>Cloud/provider support, team skills, scale, cost, community, and lock-in.</p></div></div>
+  <div class="quick-check"><div><span class="check-label">QUICK CHECK</span><h3>You rerun a playbook and nothing changes. What does that tell you?</h3></div><div class="check-options"><button data-answer="wrong">The playbook failed</button><button data-answer="right">It is idempotent; the server already matches</button><button data-answer="wrong">Ansible is in pull mode</button></div><p class="check-feedback" aria-live="polite"></p></div>
+ </div><aside class="lesson-aside"><div class="aside-card"><span class="aside-eyebrow">KEEP THIS MODEL</span><div class="model-stack"><div><span class="stack-dot lime"></span><b>Declare</b><small>desired state</small></div><i>↓</i><div><span class="stack-dot blue"></span><b>Preview</b><small>diff / plan</small></div><i>↓</i><div><span class="stack-dot orange"></span><b>Apply</b><small>converge reality</small></div><i>↓</i><div><span class="stack-dot violet"></span><b>Version</b><small>review + repeat</small></div></div></div><button class="complete-button" data-complete="1">Mark lesson complete <span>○</span></button><a class="download-card" href="materials/01-iac-foundations.pdf" target="_blank">Open original slides <span>↗</span></a></aside></div>
+</section>
+<section class="lesson lesson-two section-wrap" id="lesson-2">
+ <div class="lesson-head"><div class="lesson-kicker"><span>LESSON 02</span><span class="kicker-line"></span><span>BUILD WITH TERRAFORM</span></div><div class="lesson-title-row"><div><h2>Describe it. <em>Plan it. Build it.</em></h2><p>Terraform reads HCL, compares it with state, and calls a provider to make real infrastructure match. The same workflow works across Azure, AWS, Google Cloud, Kubernetes, and more.</p></div><div class="duration">◷ &nbsp;12 MIN</div></div></div>
+ <div class="lesson-layout"><div class="lesson-main">
+  <div class="terminal-card"><div class="terminal-top"><span class="terminal-dots"><i></i><i></i><i></i></span><span>the terraform loop</span><button class="copy-button" data-copy="terraform init\nterraform plan\nterraform apply\nterraform destroy">COPY COMMANDS</button></div><div class="terminal-lines"><div><b>01</b><code><em>$</em> terraform init</code><span>download providers + init backend</span></div><div><b>02</b><code><em>$</em> terraform plan</code><span>preview proposed changes</span></div><div><b>03</b><code><em>$</em> terraform apply</code><span>create / update resources</span></div><div><b>04</b><code><em>$</em> terraform destroy</code><span>tear down managed resources</span></div></div><div class="terminal-note">Read the plan: <code>+ create</code> · <code>~ update</code> · <code>- destroy</code> · <code>-/+ replace</code></div></div>
+  <div class="section-subhead"><span>01</span><div><h3>Your first Terraform project</h3><p>A provider is the plugin that knows how to talk to a platform API. Local provider lets us learn without a cloud account.</p></div></div>
+  <div class="code-card"><div class="code-top"><span>main.tf</span><button class="copy-button" data-copy="terraform {\n  required_providers {\n    local = {\n      source  = \"hashicorp/local\"\n      version = \"~> 2.5\"\n    }\n  }\n}\n\nresource \"local_file\" \"hello\" {\n  filename = \"hello.txt\"\n  content  = \"IaC makes builds repeatable\"\n}\n\noutput \"file_path\" {\n  value = local_file.hello.filename\n}">COPY</button></div><pre><code><span class="tok-purple">terraform</span> {
+  required_providers {
+    local = {
+      source  = <span class="tok-green">"hashicorp/local"</span>
+      version = <span class="tok-green">"~&gt; 2.5"</span>
+    }
+  }
+}
+
+<span class="tok-purple">resource</span> <span class="tok-orange">"local_file"</span> <span class="tok-orange">"hello"</span> {
+  filename = <span class="tok-green">"hello.txt"</span>
+  content  = <span class="tok-green">"IaC makes builds repeatable"</span>
+}
+
+<span class="tok-purple">output</span> <span class="tok-orange">"file_path"</span> {
+  value = local_file.hello.filename
+}</code></pre></div>
+  <div class="three-facts"><div><b>Provider</b><p>Plugin for a platform. Verify its publisher and version; providers can use your credentials.</p></div><div><b>Resource</b><p>A thing Terraform manages. Type + local name make its address, like <code>local_file.hello</code>.</p></div><div><b>Output</b><p>A useful value Terraform prints, like an IP address or file path.</p></div></div>
+  <div class="section-subhead"><span>02</span><div><h3>Inputs, locals, references</h3><p>Make values reusable, typed, and easy to change per environment.</p></div></div>
+  <div class="code-card"><div class="code-top"><span>variables.tf · main.tf</span><button class="copy-button" data-copy="variable \"environment\" {\n  type    = string\n  default = \"dev\"\n}\n\nlocals {\n  name = \"${var.environment}-web\"\n}\n\nresource \"local_file\" \"app\" {\n  filename = \"${local.name}.txt\"\n  content  = \"built for ${var.environment}\"\n}">COPY</button></div><pre><code><span class="tok-purple">variable</span> <span class="tok-orange">"environment"</span> {
+  type    = <span class="tok-blue">string</span>
+  default = <span class="tok-green">"dev"</span>
+}
+
+<span class="tok-purple">locals</span> {
+  name = <span class="tok-green">"${var.environment}-web"</span>
+}
+
+<span class="tok-purple">resource</span> <span class="tok-orange">"local_file"</span> <span class="tok-orange">"app"</span> {
+  filename = <span class="tok-green">"${local.name}.txt"</span>
+  content  = <span class="tok-green">"built for ${var.environment}"</span>
+}</code></pre></div>
+  <div class="callout callout-blue"><span>↳</span><div><b>References create dependencies.</b><p>If resource B uses an attribute from A, Terraform orders them. Use <code>depends_on</code> only when that relationship is otherwise invisible.</p></div></div>
+  <div class="section-subhead"><span>03</span><div><h3>State: the bridge to reality</h3><p>State maps code addresses to real resource IDs and stores useful attributes. The dependency graph lets Terraform work in parallel where it can.</p></div></div>
+  <div class="state-flow"><div><span>01 · CONFIG</span><b>local_file.hello</b><small>the desired resource</small></div><span class="flow-arrow">⇄</span><div><span>02 · STATE</span><b>resource ID + values</b><small>Terraform's snapshot</small></div><span class="flow-arrow">⇄</span><div><span>03 · REALITY</span><b>hello.txt</b><small>the actual resource</small></div></div>
+  <div class="callout callout-warning"><span>!</span><div><b>Never edit state by hand or commit it blindly.</b><p>It can contain secrets. Ignore <code>*.tfstate</code> and <code>.terraform/</code>; commit <code>.terraform.lock.hcl</code> to pin provider versions. Common safety tools include <code>prevent_destroy</code> and <code>create_before_destroy</code> lifecycle rules.</p></div></div>
+  <div class="quick-check"><div><span class="check-label">QUICK CHECK</span><h3>What does terraform plan do?</h3></div><div class="check-options"><button data-answer="wrong">Creates every resource immediately</button><button data-answer="right">Shows proposed changes before they happen</button><button data-answer="wrong">Deletes the state file</button></div><p class="check-feedback" aria-live="polite"></p></div>
+  <div class="lab-card"><span class="lab-label">TRY THE CLOUD LAB · TP2 PART 1</span><h3>Build one VM, then remove it.</h3><p>In Azure or AWS, describe a resource group/project, virtual network + subnet, firewall rules, a Linux VM, and a public IP. Expose the IP as an output. Apply, connect over SSH, change one input, inspect the plan, then destroy and confirm the billable resources are gone.</p><p class="lab-note">No subscription yet? Learn the exact same command loop with the local-file example first.</p></div>
+ </div><aside class="lesson-aside"><div class="aside-card"><span class="aside-eyebrow">HCL BUILDING BLOCKS</span><div class="block-list"><div><code>terraform</code><span>versions + providers</span></div><div><code>provider</code><span>platform settings</span></div><div><code>variable</code><span>input values</span></div><div><code>resource</code><span>managed object</span></div><div><code>data</code><span>look up existing object</span></div><div><code>locals</code><span>reusable expression</span></div><div><code>output</code><span>expose a value</span></div></div></div><div class="aside-note"><b>Version constraints</b><p>For example <code>~&gt; 5.0</code> permits compatible releases in the 5.x line. <code>init -upgrade</code> deliberately refreshes provider selections.</p></div><button class="complete-button" data-complete="2">Mark lesson complete <span>○</span></button><a class="download-card" href="materials/02-terraform-basics.pdf" target="_blank">Open original slides <span>↗</span></a></aside></div>
+</section>
+<section class="lesson lesson-three section-wrap" id="lesson-3">
+ <div class="lesson-head"><div class="lesson-kicker"><span>LESSON 03</span><span class="kicker-line"></span><span>REUSE &amp; COLLABORATE</span></div><div class="lesson-title-row"><div><h2>One pattern. <em>Many environments.</em></h2><p>Modules package infrastructure as reusable building blocks. A remote backend shares state with locking and access controls.</p></div><div class="duration">◷ &nbsp;10 MIN</div></div></div>
+ <div class="lesson-layout"><div class="lesson-main">
+  <div class="folder-tree"><div class="tree-label">A SMALL, REUSABLE PROJECT</div><pre><span class="folder">infra/</span>
+├── <span class="folder">modules/</span>
+│   └── <span class="folder">web/</span>       <span class="tree-comment"># reusable web server</span>
+│       ├── main.tf
+│       ├── variables.tf
+│       └── outputs.tf
+└── <span class="folder">envs/</span>
+    ├── <span class="folder">dev/</span>          <span class="tree-comment"># dev values + state</span>
+    └── <span class="folder">test/</span>         <span class="tree-comment"># test values + state</span></pre></div>
+  <div class="section-subhead"><span>01</span><div><h3>Build a module interface</h3><p>Inputs in, outputs out. A child module uses the root module's provider configuration. Pin remote module sources to a version.</p></div></div>
+  <div class="code-card"><div class="code-top"><span>envs/dev/main.tf</span><button class="copy-button" data-copy="module \"web\" {\n  source       = \"../../modules/web\"\n  environment = \"dev\"\n  vm_size      = \"small\"\n}\n\noutput \"address\" {\n  value = module.web.public_ip\n}">COPY</button></div><pre><code><span class="tok-purple">module</span> <span class="tok-orange">"web"</span> {
+  source       = <span class="tok-green">"../../modules/web"</span>
+  environment = <span class="tok-green">"dev"</span>
+  vm_size      = <span class="tok-green">"small"</span>
+}
+
+<span class="tok-purple">output</span> <span class="tok-orange">"address"</span> {
+  value = module.web.public_ip
+}</code></pre></div>
+  <div class="two-up"><div class="example-card"><span class="example-tag">MANY SIMILAR OBJECTS</span><h3><code>for_each</code> or <code>count</code>?</h3><p>Use <code>for_each</code> when each item has a meaningful key; use <code>count</code> for a simple number of similar items.</p><pre><code><span class="tok-purple">for_each</span> = toset([<span class="tok-green">"api"</span>, <span class="tok-green">"worker"</span>])</code></pre></div><div class="example-card"><span class="example-tag">SAFE REFACTOR</span><h3><code>moved</code> keeps identity</h3><p>Renaming a resource in code? Map its old and new address to avoid unnecessary replacement.</p><pre><code><span class="tok-purple">moved</span> {
+  from = old_name
+  to   = module.web.server
+}</code></pre></div></div>
+  <div class="section-subhead"><span>02</span><div><h3>Move state off one laptop</h3><p>Remote state is shared storage. Locking prevents two people changing the same state at once.</p></div></div>
+  <div class="checklist"><div><span>01</span><div><b>Create backend storage</b><p>Bucket or cloud storage account; private access and encryption.</p></div></div><div><span>02</span><div><b>Configure the backend</b><p>Backend config is in the root module. Initialize it with <code>terraform init</code>.</p></div></div><div><span>03</span><div><b>Migrate local state</b><p>Use <code>terraform init -migrate-state</code>; inspect the destination and plan.</p></div></div><div><span>04</span><div><b>Protect and lock</b><p>Restrict access. Backend locking serializes operations so teammates cannot race.</p></div></div></div>
+  <div class="callout callout-warning"><span>!</span><div><b>State is sensitive data.</b><p><code>sensitive = true</code> hides values in normal CLI output; the value may still be stored in state. Use a secret manager and tightly scope backend permissions.</p></div></div>
+  <div class="section-subhead"><span>03</span><div><h3>Environments, imports &amp; drift</h3><p>Keep dev and test values separate. Import manually created resources; plans reveal changes made outside Terraform.</p></div></div>
+  <div class="terminal-card slim"><div class="terminal-lines"><div><b>LOOK</b><code><em>$</em> terraform plan -refresh-only</code><span>check real-world drift</span></div><div><b>ADOPT</b><code><em>$</em> terraform import ADDRESS ID</code><span>map existing object into state</span></div><div><b>PREVIEW</b><code><em>$</em> terraform plan -out=tfplan</code><span>save a reviewed plan</span></div></div></div>
+  <div class="lab-card"><span class="lab-label">TRY THE TEAM LAB · TP2 PART 2</span><h3>Refactor without rebuilding.</h3><p>Take the VM from lesson 2 and move network / VM code into modules. Configure a remote backend, migrate state, and use a <code>moved</code> block where addresses changed. Add a second environment with its own variable values and state. Plan both. Observe a lock, then detect a deliberate out-of-band change and clean up.</p></div>
+  <div class="quick-check"><div><span class="check-label">QUICK CHECK</span><h3>Two teammates apply at the same time. What prevents a state race?</h3></div><div class="check-options"><button data-answer="wrong">A local variable file</button><button data-answer="right">A remote backend with state locking</button><button data-answer="wrong">The provider lock file</button></div><p class="check-feedback" aria-live="polite"></p></div>
+ </div><aside class="lesson-aside"><div class="aside-card"><span class="aside-eyebrow">MODULE CONTRACT</span><div class="contract-box"><div><label>INPUTS</label><b>variables.tf</b><small>environment · size</small></div><span>→</span><div class="contract-core">MODULE<br><small>web server</small></div><span>→</span><div><label>OUTPUTS</label><b>outputs.tf</b><small>public_ip · id</small></div></div></div><div class="aside-note note-orange"><b>Safe refactor</b><p><code>moved</code> blocks preserve resource identity as you reorganize code.</p></div><button class="complete-button" data-complete="3">Mark lesson complete <span>○</span></button><a class="download-card" href="materials/03-modules-state.pdf" target="_blank">Open original slides <span>↗</span></a></aside></div>
+</section>
+<section class="lesson lesson-four section-wrap" id="lesson-4">
+ <div class="lesson-head"><div class="lesson-kicker"><span>LESSON 04</span><span class="kicker-line"></span><span>CONFIGURE WITH ANSIBLE</span></div><div class="lesson-title-row"><div><h2>Make every server <em>ready.</em></h2><p>Terraform provisions the VM. Ansible connects from your control machine over SSH, then configures software and settings with repeatable tasks.</p></div><div class="duration">◷ &nbsp;12 MIN</div></div></div>
+ <div class="lesson-layout"><div class="lesson-main">
+  <div class="pipeline"><div class="pipe-node pipe-tf"><span>01</span><b>TERRAFORM</b><small>create VM + network</small></div><span class="pipe-connector">→ SSH →</span><div class="pipe-node pipe-ans"><span>02</span><b>ANSIBLE</b><small>configure the VM</small></div><span class="pipe-connector">→</span><div class="pipe-node pipe-ready"><span>03</span><b>READY</b><small>service running</small></div></div>
+  <div class="fact-row"><div><b>Agentless push</b><p>Control node connects to Linux hosts over SSH. Python is needed on managed hosts.</p></div><div><b>Inventory</b><p>Names hosts and groups them so a play can target one or many machines.</p></div><div><b>Modules</b><p>Small units of work (package, service, user). Ansible reports <code>ok</code> or <code>changed</code>.</p></div></div>
+  <div class="section-subhead"><span>01</span><div><h3>Tell Ansible which hosts</h3><p>Inventory can be static INI / YAML or generated dynamically. Store shared values in group_vars, host overrides in host_vars.</p></div></div>
+  <div class="code-card"><div class="code-top"><span>inventory/hosts.ini</span><button class="copy-button" data-copy="[web]\nweb-1 ansible_host=203.0.113.10 ansible_user=ubuntu\n\n[db]\ndb-1 ansible_host=203.0.113.20 ansible_user=ubuntu\n\n[all:vars]\nansible_ssh_private_key_file=~/.ssh/course-key">COPY</button></div><pre><code>[<span class="tok-orange">web</span>]
+web-1 ansible_host=<span class="tok-green">203.0.113.10</span> ansible_user=ubuntu
+
+[<span class="tok-orange">db</span>]
+db-1 ansible_host=<span class="tok-green">203.0.113.20</span> ansible_user=ubuntu
+
+[<span class="tok-orange">all:vars</span>]
+ansible_ssh_private_key_file=~/.ssh/course-key</code></pre></div>
+  <div class="terminal-card slim"><div class="terminal-lines"><div><b>CHECK</b><code><em>$</em> ansible all -i inventory/hosts.ini -m ping</code><span>test SSH + Python</span></div><div><b>FACTS</b><code><em>$</em> ansible web -m setup</code><span>inspect host facts</span></div><div><b>CONFIG</b><code><em>$</em> ansible-playbook -i inventory/hosts.ini site.yml</code><span>apply desired state</span></div></div></div>
+  <div class="section-subhead"><span>02</span><div><h3>Write a playbook</h3><p>A play targets hosts and runs named tasks. Facts describe the host; variables and templates shape its configuration.</p></div></div>
+  <div class="code-card"><div class="code-top"><span>site.yml</span><button class="copy-button" data-copy="- name: Configure web servers\n  hosts: web\n  become: true\n  vars:\n    site_title: \"Hello from IaC\"\n  tasks:\n    - name: Install nginx\n      ansible.builtin.apt:\n        name: nginx\n        state: present\n        update_cache: true\n      notify: Restart nginx\n    - name: Keep nginx enabled\n      ansible.builtin.service:\n        name: nginx\n        state: started\n        enabled: true\n  handlers:\n    - name: Restart nginx\n      ansible.builtin.service:\n        name: nginx\n        state: restarted">COPY</button></div><pre><code>- <span class="tok-purple">name</span>: Configure web servers
+  <span class="tok-purple">hosts</span>: web
+  <span class="tok-purple">become</span>: <span class="tok-blue">true</span>
+  <span class="tok-purple">vars</span>:
+    site_title: <span class="tok-green">"Hello from IaC"</span>
+  <span class="tok-purple">tasks</span>:
+    - <span class="tok-purple">name</span>: Install nginx
+      <span class="tok-purple">ansible.builtin.apt</span>:
+        name: nginx
+        state: present
+        update_cache: <span class="tok-blue">true</span>
+      <span class="tok-purple">notify</span>: Restart nginx
+    - <span class="tok-purple">name</span>: Keep nginx enabled
+      <span class="tok-purple">ansible.builtin.service</span>:
+        name: nginx
+        state: started
+        enabled: <span class="tok-blue">true</span>
+  <span class="tok-purple">handlers</span>:
+    - name: Restart nginx
+      ansible.builtin.service:
+        name: nginx
+        state: restarted</code></pre></div>
+  <div class="concept-grid compact"><article class="concept"><span class="concept-index">↻</span><h3>Loops &amp; conditions</h3><p><code>loop</code> handles lists; <code>when</code> branches on a variable or fact.</p></article><article class="concept"><span class="concept-index">Aa</span><h3>Jinja templates</h3><p>Render config files with variables, host facts, and filters like <code>default</code>, <code>upper</code>, and <code>join</code>.</p></article><article class="concept"><span class="concept-index">!</span><h3>Handlers</h3><p>Run on change only. A config edit can notify “Restart nginx”; no change, no restart.</p></article><article class="concept"><span class="concept-index">✓</span><h3>Preview safely</h3><p><code>--check --diff</code> previews changes, much like Terraform plan.</p></article></div>
+  <div class="callout callout-warning"><span>!</span><div><b>Keep credentials out of inventory.</b><p>Use SSH keys, limit sudo privileges, and store passwords or tokens in Ansible Vault or another secret manager. Variable precedence is real: more specific definitions override broader defaults.</p></div></div>
+  <div class="lab-card"><span class="lab-label">TRY THE CONFIGURATION LAB · TP3</span><h3>Configure a Linux server, twice.</h3><p>Build an inventory from the VM IP in Terraform output. Check connectivity with ad hoc ping, organize user and database settings in group_vars, then write a playbook to create team accounts, configure the firewall, install PostgreSQL, and enable its service. Run with <code>--check --diff</code>, apply, run again, and explain every <code>changed</code> vs <code>ok</code>.</p></div>
+  <div class="quick-check"><div><span class="check-label">QUICK CHECK</span><h3>Why use a handler to restart a service?</h3></div><div class="check-options"><button data-answer="wrong">It restarts on every task</button><button data-answer="right">It runs only when a task notifies it after a change</button><button data-answer="wrong">It installs Python over SSH</button></div><p class="check-feedback" aria-live="polite"></p></div>
+ </div><aside class="lesson-aside"><div class="aside-card"><span class="aside-eyebrow">PLAYBOOK SHAPE</span><div class="play-shape"><div><b>Play</b><span>hosts · become · vars</span></div><i>↓</i><div><b>Tasks</b><span>ordered desired outcomes</span></div><i>↓</i><div><b>Handlers</b><span>run after notified changes</span></div></div><div class="aside-mini"><b>Variable locations</b><p><code>group_vars/all.yml</code><br><code>group_vars/db.yml</code><br><code>host_vars/web-1.yml</code></p><small>Specific values can override broad defaults.</small></div></div><button class="complete-button" data-complete="4">Mark lesson complete <span>○</span></button><a class="download-card" href="materials/04-ansible-playbooks.pdf" target="_blank">Open original slides <span>↗</span></a></aside></div>
+</section>
+<section class="source-library section-wrap"><div><div class="eyebrow">REFERENCE LIBRARY</div><h2>Need the full lecture detail?</h2><p>These notes condense the four sessions into a fast learning path. The complete source slides are here when you want every diagram and lab instruction.</p></div><div class="source-grid"><a href="materials/01-iac-foundations.pdf">01 <b>Foundations &amp; tools</b><span>PDF ↗</span></a><a href="materials/02-terraform-basics.pdf">02 <b>Terraform syntax</b><span>PDF ↗</span></a><a href="materials/03-modules-state.pdf">03 <b>Modules &amp; state</b><span>PDF ↗</span></a><a href="materials/04-ansible-playbooks.pdf">04 <b>Ansible playbooks</b><span>PDF ↗</span></a></div></section>
+EOF
+cp 'IaC_Seance.pdf' materials/01-iac-foundations.pdf
+cp 'IaC_Seance2 (1).pdf' materials/02-terraform-basics.pdf
+cp 'IaC_Seance3 (1).pdf' materials/03-modules-state.pdf
+cp 'IaC_Seance4.pdf' materials/04-ansible-playbooks.pdf
